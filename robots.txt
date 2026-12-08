@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://wuge-xu.github.io/atlasmetric-tools/sitemap.xml

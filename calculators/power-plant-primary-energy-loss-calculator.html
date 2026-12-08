@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Grid Electricity & Thermal Primary Energy Loss Calculator (EIA) | AtlasMetric 2026 Calculators</title>
+  <meta name="description" content="Convert monthly kWh electricity usage into primary thermal BTU input, conversion waste heat loss, and annual utility expense."/>
+  <style>
+  :root {
+    --bg: #080e1a; --surface: #111a2b; --surface-2: #172338; --border: #26364f;
+    --text: #eef4fa; --muted: #94a3b8; --accent: #10b981; --blue: #38bdf8; --amber: #f59e0b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+    background: radial-gradient(circle at 18% 0%, #142640 0%, var(--bg) 60%);
+    color: var(--text); line-height: 1.55;
+  }
+  .promo-bar {
+    background: linear-gradient(90deg, #064e3b, #0f172a, #1e3a8a);
+    border-bottom: 1px solid #26364f; padding: 10px 20px; font-size: 13.5px;
+    display: flex; justify-content: center; align-items: center; gap: 14px; flex-wrap: wrap;
+  }
+  .promo-bar a {
+    background: var(--accent); color: #022c22; font-weight: 800; text-decoration: none;
+    padding: 4px 12px; border-radius: 6px; font-size: 12.5px;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 26px 20px 56px; }
+  .nav-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; flex-wrap: wrap; gap: 10px; }
+  .back { color: var(--blue); text-decoration: none; font-weight: 600; font-size: 14px; }
+  .box {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+    padding: 28px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+  }
+  h1 { font-size: 29px; line-height: 1.2; letter-spacing: -0.02em; margin-bottom: 8px; }
+  .lead { color: var(--muted); font-size: 15.5px; margin-bottom: 20px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 18px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 18px; }
+  @media (max-width: 720px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+  label { display: block; font-size: 12.5px; color: var(--muted); font-weight: 600; margin-bottom: 6px; }
+  input, select {
+    width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid #354a6b;
+    background: #0a111d; color: #f8fafc; font-size: 15.5px;
+  }
+  .res-panel {
+    background: #0a111d; border: 1px solid var(--border); border-left: 4px solid var(--accent);
+    border-radius: 12px; padding: 18px; margin: 18px 0;
+  }
+  .kpi-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 12px; }
+  @media (max-width: 720px) { .kpi-row { grid-template-columns: 1fr; } }
+  .kpi-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 13px; }
+  .kpi-lbl { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .kpi-val { font-size: 24px; font-weight: 800; color: var(--blue); margin-top: 4px; }
+  .kpi-val.green { color: var(--accent); }
+  .kpi-val.amber { color: var(--amber); }
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
+  th { text-align: left; padding: 10px; background: #162236; color: #cbd5e1; border-bottom: 1px solid var(--border); }
+  td { padding: 10px; border-bottom: 1px solid #1e293b; }
+  .bar-bg { background: #1e293b; height: 10px; border-radius: 99px; overflow: hidden; margin-top: 6px; }
+  .bar-fill { height: 100%; background: linear-gradient(90deg, var(--blue), var(--accent)); border-radius: 99px; }
+  .funnel-cta {
+    margin-top: 22px; padding: 20px 22px; border-radius: 14px;
+    background: linear-gradient(135deg, rgba(16,185,129,0.12), rgba(30,58,138,0.28));
+    border: 1px solid rgba(16, 185, 129, 0.55);
+  }
+  .funnel-cta h3 { font-size: 19px; margin-bottom: 6px; color: #f8fafc; }
+  .funnel-cta p { font-size: 14px; color: #cbd5e1; margin-bottom: 14px; }
+  .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .btn {
+    display: inline-block; padding: 10px 16px; border-radius: 8px; font-weight: 700;
+    font-size: 13.5px; text-decoration: none; border: 1px solid var(--border);
+    background: var(--surface-2); color: #f8fafc;
+  }
+  .btn-primary { background: var(--accent); border-color: var(--accent); color: #022c22; }
+  .btn-amber { background: var(--amber); border-color: var(--amber); color: #0f172a; }
+  .related { margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--border); font-size: 13.5px; }
+  .related a { color: var(--blue); text-decoration: none; margin-right: 16px; display: inline-block; margin-top: 6px; }
+</style>
+  <script src="../store-config.js" defer></script>
+  <link rel="canonical" href="https://wuge-xu.github.io/atlasmetric-tools/calculators/power-plant-primary-energy-loss-calculator.html"/>
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg"/>
+  <meta property="og:type" content="article"/>
+  <meta property="og:site_name" content="AtlasMetric"/>
+  <meta property="og:title" content="Grid Electricity &amp; Thermal Primary Energy Loss Calculator (EIA) | AtlasMetric 2026 Calculators"/>
+  <meta property="og:description" content="Convert monthly kWh electricity usage into primary thermal BTU input, conversion waste heat loss, and annual utility expense."/>
+  <meta property="og:url" content="https://wuge-xu.github.io/atlasmetric-tools/calculators/power-plant-primary-energy-loss-calculator.html"/>
+  <meta name="twitter:card" content="summary"/>
+  <meta name="twitter:title" content="Grid Electricity &amp; Thermal Primary Energy Loss Calculator (EIA) | AtlasMetric 2026 Calculators"/>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Grid Electricity & Thermal Primary Energy Loss Calculator (EIA) | AtlasMetric 2026 Calculators",
+    "url": "https://wuge-xu.github.io/atlasmetric-tools/calculators/power-plant-primary-energy-loss-calculator.html",
+    "description": "Convert monthly kWh electricity usage into primary thermal BTU input, conversion waste heat loss, and annual utility expense.",
+    "applicationCategory": "FinanceApplication",
+    "operatingSystem": "Any",
+    "browserRequirements": "Requires JavaScript",
+    "isAccessibleForFree": true,
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div class="promo-bar">
+    <span><strong>AtlasMetric 2026:</strong> Want the unlocked Excel &amp; Google Sheets CFO Workbook + 12M Cashflow Model?</span>
+    <a data-store-link="free-magnet" href="#">Free Lead Magnet (.xlsx)</a>
+    <a data-store-link="gumroad-pro" href="#" style="background:#f59e0b;color:#0f172a;">Get Pro Suite ($29) →</a>
+  </div>
+  <div class="wrap">
+    <div class="nav-top">
+      <a class="back" href="../index.html">← All 8 AtlasMetric Calculators</a>
+      <span style="font-size:12.5px;color:#34d399;font-weight:700;">ENERGY DATA BENCHMARK</span>
+    </div>
+    <div class="box">
+      <h1>Grid Electricity & Thermal Primary Energy Loss Calculator (EIA)</h1>
+      <p class="lead">Convert monthly kWh electricity usage into primary thermal BTU input, conversion waste heat loss, and annual utility expense.</p>
+      <div class="grid-3">
+          <div><label>Monthly Electricity (kWh)</label><input id="kwh" type="number" step="50" value="950" oninput="calc()"/></div>
+          <div><label>Utility Rate ($/kWh)</label><input id="rate" type="number" step="0.01" value="0.17" oninput="calc()"/></div>
+          <div><label>Grid Thermal Efficiency (%)</label><input id="eff" type="number" step="1" value="41" oninput="calc()"/></div>
+        </div>
+        <div class="res-panel">
+          <div class="kpi-row">
+            <div class="kpi-card"><div class="kpi-lbl">Delivered Useful Energy</div><div class="kpi-val" id="pDel">0 kWh</div></div>
+            <div class="kpi-card"><div class="kpi-lbl">Primary Fuel Input Eq.</div><div class="kpi-val amber" id="pFuel">0 kWh</div></div>
+            <div class="kpi-card"><div class="kpi-lbl">Annual Utility Cost</div><div class="kpi-val green" id="pCost">$0.00</div></div>
+          </div>
+          <div id="pBarWrap" style="font-size:14px;color:#cbd5e1;"></div>
+        </div>
+      <div class="funnel-cta">
+        <h3>Download the Automated 2026 CFO &amp; AI Cost Excel Suite (Zero Macros)</h3>
+        <p>Includes 7-marketplace margin matrix, assumptions-driven 12M compounding cashflow forecast, and 6-tier LLM KV-cache cost model. Works in Excel &amp; Google Sheets.</p>
+        <div class="btn-row">
+          <a class="btn btn-primary" data-store-link="gumroad-pro" href="#">Buy Pro Suite ($29) on Gumroad →</a>
+          <a class="btn btn-amber" data-store-link="lemonsqueezy-pro" href="#">Buy via Lemon Squeezy ($29) →</a>
+          <a class="btn" data-store-link="free-magnet" href="#">Download Free 1-Tab Excel Sample ($0)</a>
+          <a class="btn" data-store-link="vector-19" href="#">Get 6 Commercial SVGs ($19)</a>
+        </div>
+      </div>
+      <div class="related">
+        <strong style="color:#cbd5e1;">Related Calculators:</strong><br/><a href="ev-vs-gas-energy-efficiency-calculator.html">→ EV vs Gas Thermal Efficiency</a><a href="deepseek-vs-openai-token-cost-calculator.html">→ LLM Token & Cache Calculator</a>
+      </div>
+    </div>
+  </div>
+  <script>function calc(){
+          const kwh=+document.getElementById('kwh').value||0, rate=+document.getElementById('rate').value||0;
+          const eff=Math.max(10,Math.min(98,+document.getElementById('eff').value||41))/100;
+          const primary=kwh/eff, lost=primary-kwh, mbtu=(primary*3412.14)/1e6, yrCost=kwh*rate*12;
+          document.getElementById('pDel').innerText=kwh.toLocaleString()+' kWh';
+          document.getElementById('pFuel').innerText=Math.round(primary).toLocaleString()+' kWh-eq';
+          document.getElementById('pCost').innerText='$'+yrCost.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+          document.getElementById('pBarWrap').innerHTML=`Primary Energy Input: <strong>${mbtu.toFixed(2)} MMBtu/mo</strong> · Grid &amp; Generation Heat Rejected: <strong>${Math.round(lost).toLocaleString()} kWh-eq (${((1-eff)*100).toFixed(1)}%)</strong><div class="bar-bg"><div class="bar-fill" style="width:${(eff*100).toFixed(0)}%"></div></div>`;
+        } calc();</script>
+</body>
+</html>
